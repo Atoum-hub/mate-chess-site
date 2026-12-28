@@ -1,0 +1,6 @@
+Stockfish 19 (version « lite single-threaded » de stockfish.js, https://github.com/nmrugg/stockfish.js)
+Moteur d'échecs libre sous licence GNU GPL v3 (voir Stockfish-LICENCE-GPLv3.txt).
+Source de Stockfish : https://github.com/official-stockfish/Stockfish
+
+Ce dossier se termine par « ~ » : Unity l'ignore. Au moment de préparer la version Web,
+le jeu copie ces fichiers dans Assets/WebGLTemplates/NateChess/stockfish/, et ils sont livrés avec la page du jeu.

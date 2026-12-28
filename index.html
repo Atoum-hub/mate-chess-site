@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+  <title>MATE Chess Game</title>
+  <meta name="theme-color" content="#0C0A09">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MATE Chess">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icone-192.png">
+  <link rel="apple-touch-icon" href="icons/icone-apple-180.png">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0C0A09; touch-action: none; }
+    #unity-canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; background: #0C0A09; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+               font: bold 24px Georgia, serif; letter-spacing: 2px; color: #E8C478; text-shadow: 0 2px 6px #000; }
+    #bar { width: 60%; max-width: 340px; height: 14px; border: 2px solid #8C642D; border-radius: 8px; background: #1A1412; overflow: hidden; }
+    #fill { height: 100%; width: 0; background: linear-gradient(90deg, #8C642D, #E8C478); }
+    #install { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); display: none; align-items: center; z-index: 5; max-width: 94%;
+               font: bold 16px Georgia, serif; color: #E8C478; background: #1A1412; border: 2px solid #8C642D; border-radius: 10px; box-shadow: 0 3px 12px #000; }
+    #install button { font: inherit; color: inherit; background: none; border: 0; padding: 12px 14px; cursor: pointer; touch-action: manipulation; }
+    #install-close { border-left: 1px solid #8C642D !important; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><div>MATE Chess Game</div><div id="bar"><div id="fill"></div></div><div id="msg">Chargement...</div></div>
+  <div id="install"><button id="install-ok">Installer le jeu</button><button id="install-close" aria-label="Fermer">&#10005;</button></div>
+  <script>
+    // Application installable (PWA) : seulement quand le jeu a sa propre page (GitHub Pages...).
+    // Dans le cadre d'itch.io, l'installation est impossible : tout ceci reste inactif.
+    var version = "v35-20261228151342";
+    var ownPage = window.top === window.self && window.isSecureContext && "serviceWorker" in navigator
+      && !/(^|\.)itch\.(zone|io)$/.test(location.hostname);
+    var installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    var installBox = document.querySelector("#install"), installPrompt = null;
+    function askedBefore() { try { return localStorage.getItem("mate-install") === "non"; } catch (e) { return false; } }
+    function showInstall(text) {
+      if (!ownPage || installed || askedBefore()) return;
+      document.querySelector("#install-ok").textContent = text;
+      installBox.style.display = "flex";
+    }
+    function hideInstall(remember) {
+      installBox.style.display = "none";
+      if (remember) try { localStorage.setItem("mate-install", "non"); } catch (e) { }
+    }
+    window.addEventListener("beforeinstallprompt", function (e) {
+      if (!ownPage) return;
+      e.preventDefault();
+      installPrompt = e;
+      showInstall("Installer le jeu");
+    });
+    window.addEventListener("appinstalled", function () { hideInstall(false); });
+    document.querySelector("#install-close").onclick = function () { hideInstall(true); };
+    document.querySelector("#install-ok").onclick = function () {
+      hideInstall(false);
+      if (installPrompt) { installPrompt.prompt(); installPrompt = null; }
+    };
+    // iPhone / iPad : pas de bouton automatique, on explique le geste.
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) showInstall("Installer : Partager, puis « Sur l'écran d'accueil »");
+    function startOffline() {
+      if (!ownPage) return;
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+        .catch(function (e) { console.warn("Mode hors ligne indisponible : " + e); });
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { });
+    }
+
+    // Page de lancement du jeu dans le navigateur (plein écran, ordinateur et mobile).
+    var canvas = document.querySelector("#unity-canvas");
+    var buildUrl = "Build", v = "?v=" + version; // adresse différente à chaque Build : jamais d'anciens fichiers
+    var config = {
+      dataUrl: buildUrl + "/travail-web.data.unityweb" + v,
+      frameworkUrl: buildUrl + "/travail-web.framework.js.unityweb" + v,
+      codeUrl: buildUrl + "/travail-web.wasm.unityweb" + v,
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Nate",
+      productName: "MATE Chess Game",
+      productVersion: "1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+    if (ownPage) config.cacheControl = function () { return "no-store"; }; // déjà gardé par sw.js : pas de double copie
+    var script = document.createElement("script");
+    script.src = buildUrl + "/travail-web.loader.js" + v;
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        document.querySelector("#fill").style.width = Math.round(100 * p) + "%";
+      }).then(function () {
+        document.querySelector("#loading").style.display = "none";
+        startOffline(); // après le chargement, pour ne pas le ralentir
+      }).catch(function (e) {
+        document.querySelector("#msg").textContent = "Erreur : " + e;
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
