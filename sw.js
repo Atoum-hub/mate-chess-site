@@ -1,8 +1,8 @@
 // MATE Chess Game : rend le jeu installable et jouable sans Internet (PWA).
-// v38-20261228173537 est remplacé à chaque Build : chaque version du jeu a sa propre réserve de fichiers,
+// v40-20261228204938 est remplacé à chaque Build : chaque version du jeu a sa propre réserve de fichiers,
 // et l'ancienne est effacée. Avec Internet, la page vient toujours du site : jamais d'ancienne version.
-var CACHE = "mate-chess-v38-20261228173537";
-var V = "?v=v38-20261228173537";
+var CACHE = "mate-chess-v40-20261228204938";
+var V = "?v=v40-20261228204938";
 var PAGE = "index.html";
 // Fichiers du jeu : leur adresse change à chaque Build (?v=...).
 var GAME = [
